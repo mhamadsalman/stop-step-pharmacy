@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1204s">
+<meta name="build" content="1204t">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stop Step Pharmacy · Retail and wholesale pharmacy in The Gambia since 1998</title>
@@ -39,7 +39,7 @@ if(!rm&&!seen&&location.hash.indexOf("still")<0)d.classList.add("intro");})();
 <!-- THE FIRST SWIPE (no cover, no words): until the first touch ends the page holds the finger and follows it; on lift the sound
      unlocks (js/sound-unlock.js) and the page glides on. Stands aside for tools (window.__vt, #still). -->
 <script>window.__fsEngine='SSND'</script>
-<script src="js/first-swipe-unlock.js?v=1204s"></script>
+<script src="js/first-swipe-unlock.js?v=1204t"></script>
 <style>.fs-on .hero,.fs-on .hdr,.fs-on .bbar,.fs-on .wa,.fs-on .callf{touch-action:none}</style>
 <script type="application/ld+json">
 {
@@ -898,8 +898,8 @@ details[open] p{animation:fup .45s var(--ease) both}
   </div>
 </div>
 
-<script src="js/afscroll.js?v=1204s"></script>
-<script src="js/sound-unlock.js?v=1204s"></script>
+<script src="js/afscroll.js?v=1204t"></script>
+<script src="js/sound-unlock.js?v=1204t"></script>
 <script>
 {
   const $ = (s, r = document) => r.querySelector(s);
@@ -1201,6 +1201,8 @@ details[open] p{animation:fup .45s var(--ease) both}
   const AFS = window.AfScroll && window.AfScroll.touch ? window.AfScroll : null;
   const fnow = () => (document.timeline && document.timeline.currentTime) || performance.now();
   let FY = null, FA = 0, lastRun = -1;
+  /* the elements whose CSS reads --sy/--sv/--mx/--my (.bub i, .ppar, .rpar): set there, not on the whole section, so a frame restyles only them */
+  const heroVars = $$(".bub, .ppar, .rpar", hero), rxVars = $$(".bub", rx);
   if (!reduce) {
     new IntersectionObserver(([e]) => { heroOn = onScreen.hero = e.isIntersecting; hero.classList.toggle("off", !heroOn); }).observe(hero);
     new IntersectionObserver(([e]) => { rxOn = onScreen.rx = e.isIntersecting; rx.classList.toggle("off", !rxOn); }).observe(rx);
@@ -1215,14 +1217,13 @@ details[open] p{animation:fup .45s var(--ease) both}
       if (Math.abs(vel) < .02) vel = 0;
       tx += (mx - tx) * .08; ty += (my - ty) * .08;
       if (heroOn) {
-        hero.style.setProperty("--sy", Math.min(y, 1400).toFixed(1));
-        hero.style.setProperty("--sv", Math.max(-40, Math.min(40, vel)).toFixed(2));
-        hero.style.setProperty("--mx", tx.toFixed(3)); hero.style.setProperty("--my", ty.toFixed(3));
+        const hsy = Math.min(y, 1400).toFixed(1), hsv = Math.max(-40, Math.min(40, vel)).toFixed(2), hmx = tx.toFixed(3), hmy = ty.toFixed(3);
+        for (const el of heroVars) { const s = el.style; s.setProperty("--sy", hsy); s.setProperty("--sv", hsv); s.setProperty("--mx", hmx); s.setProperty("--my", hmy); }
       }
       if (rxOn) {
         const r = rx.getBoundingClientRect();
-        rx.style.setProperty("--sy", (-(r.top - ah) * .6).toFixed(1));
-        rx.style.setProperty("--sv", Math.max(-40, Math.min(40, vel)).toFixed(2));
+        const rsy = (-(r.top - ah) * .6).toFixed(1), rsv = Math.max(-40, Math.min(40, vel)).toFixed(2);
+        for (const el of rxVars) { el.style.setProperty("--sy", rsy); el.style.setProperty("--sv", rsv); }
       }
       vis.forEach(el => {
         const r = el.getBoundingClientRect();
