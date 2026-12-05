@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1204t">
+<meta name="build" content="1204u">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stop Step Pharmacy · Retail and wholesale pharmacy in The Gambia since 1998</title>
@@ -39,7 +39,7 @@ if(!rm&&!seen&&location.hash.indexOf("still")<0)d.classList.add("intro");})();
 <!-- THE FIRST SWIPE (no cover, no words): until the first touch ends the page holds the finger and follows it; on lift the sound
      unlocks (js/sound-unlock.js) and the page glides on. Stands aside for tools (window.__vt, #still). -->
 <script>window.__fsEngine='SSND'</script>
-<script src="js/first-swipe-unlock.js?v=1204t"></script>
+<script src="js/first-swipe-unlock.js?v=1204u"></script>
 <style>.fs-on .hero,.fs-on .hdr,.fs-on .bbar,.fs-on .wa,.fs-on .callf{touch-action:none}</style>
 <script type="application/ld+json">
 {
@@ -898,8 +898,8 @@ details[open] p{animation:fup .45s var(--ease) both}
   </div>
 </div>
 
-<script src="js/afscroll.js?v=1204t"></script>
-<script src="js/sound-unlock.js?v=1204t"></script>
+<script src="js/afscroll.js?v=1204u"></script>
+<script src="js/sound-unlock.js?v=1204u"></script>
 <script>
 {
   const $ = (s, r = document) => r.querySelector(s);
@@ -1266,7 +1266,7 @@ details[open] p{animation:fup .45s var(--ease) both}
     const dry = c.createGain(); dry.gain.value = 1; dry.connect(out);
     /* the airy pad: D major 9, detuned pairs, breathing, under a slowly moving filter */
     const padF = c.createBiquadFilter(); padF.type = "lowpass"; padF.frequency.value = 820; padF.Q.value = .6;
-    const padG = c.createGain(); padG.gain.value = .42;
+    const padG = c.createGain(); padG.gain.value = .1876;   /* the music bed: .42 -7 dB (his word 12-05); air, plinks and taps unchanged */
     padF.connect(padG); padG.connect(dry); padG.connect(send);
     lfo(.043, 340, padF.frequency);
     [[146.83, .2, "triangle"], [220, .17, "triangle"], [329.63, .1, "sine"], [369.99, .085, "sine"], [554.37, .05, "sine"]].forEach(([f, v, type], i) => {
