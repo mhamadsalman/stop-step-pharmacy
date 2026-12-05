@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1205s">
+<meta name="build" content="1205t">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stop Step Pharmacy · Kairaba Avenue, Serrekunda · The Gambia since 1998</title>
@@ -39,7 +39,7 @@ if(!rm&&!seen&&location.hash.indexOf("still")<0)d.classList.add("intro");})();
 <!-- THE FIRST SWIPE (no cover, no words): until the first touch ends the page holds the finger and follows it; on lift the sound
      unlocks (js/sound-unlock.js) and the page glides on. Stands aside for tools (window.__vt, #still). -->
 <script>window.__fsEngine='SSND'</script>
-<script src="js/first-swipe-unlock.js?v=1205s"></script>
+<script src="js/first-swipe-unlock.js?v=1205t"></script>
 <style>.fs-on .hero,.fs-on .hdr,.fs-on .bbar,.fs-on .wa,.fs-on .callf{touch-action:none}</style>
 <script type="application/ld+json">
 {
@@ -1209,8 +1209,9 @@ details[open] p{animation:fup .45s var(--ease) both}
   </div>
 </div>
 
-<script src="js/afscroll.js?v=1205s"></script>
-<script src="js/sound-unlock.js?v=1205s"></script>
+<script src="js/afscroll.js?v=1205t"></script>
+<script src="js/sound-unlock.js?v=1205t"></script>
+<script src="js/smart-sound.js?v=1205t"></script>
 <script>
 {
   const $ = (s, r = document) => r.querySelector(s);
@@ -1679,7 +1680,10 @@ details[open] p{animation:fup .45s var(--ease) both}
     /* the airy pad: D major 9, detuned pairs, breathing, under a slowly moving filter */
     const padF = c.createBiquadFilter(); padF.type = "lowpass"; padF.frequency.value = 820; padF.Q.value = .6;
     const padG = c.createGain(); padG.gain.value = .1876;   /* the music bed: .42 -7 dB (his word 12-05); air, plinks and taps unchanged */
-    padF.connect(padG); padG.connect(dry); padG.connect(send);
+    /* SMART SOUND BUSES: bed = the pad, pl = the pulse (drops and bubbles), fx = the taps. route() wires them straight to the
+       room when no SmartSound shapes them. All unity gain: every 1205s level is kept. */
+    const bed = c.createGain(), bedOut = n => { n.connect(dry); n.connect(send); };
+    padF.connect(padG); padG.connect(bed);
     lfo(.043, 340, padF.frequency);
     [[146.83, .2, "triangle"], [220, .17, "triangle"], [329.63, .1, "sine"], [369.99, .085, "sine"], [554.37, .05, "sine"]].forEach(([f, v, type], i) => {
       [-1, 1].forEach(sd => {
@@ -1699,12 +1703,16 @@ details[open] p{animation:fup .45s var(--ease) both}
     const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 160;
     const air = c.createGain(); air.gain.value = .13;
     lfo(.061, 360, bp.frequency, 1.3); lfo(.021, .07, air.gain, 2.1);
-    ns.connect(hp); hp.connect(bp); bp.connect(hs); hs.connect(air); air.connect(dry);
-    const airS = c.createGain(); airS.gain.value = .35; air.connect(airS); airS.connect(send);
+    /* airSh follows the bed's level (breath, mood, reading, idle) so the soft air fades with the music; its dry/send split stays */
+    const airSh = c.createGain();
+    ns.connect(hp); hp.connect(bp); bp.connect(hs); hs.connect(air); air.connect(airSh); airSh.connect(dry);
+    const airS = c.createGain(); airS.gain.value = .35; airSh.connect(airS); airS.connect(send);
     ns.start();
     /* plinks: a water drop rises in pitch as it rings; a bubble is lower and rounder */
-    const pl = c.createGain(); pl.gain.value = 1.25; pl.connect(send);
-    const plDry = c.createGain(); plDry.gain.value = .85; pl.connect(plDry); plDry.connect(dry);
+    const pl = c.createGain(); pl.gain.value = 1.25;
+    const plO = c.createGain(); plO.connect(send);
+    const plDry = c.createGain(); plDry.gain.value = .85; plO.connect(plDry); plDry.connect(dry);
+    const pulseOut = n => n.connect(plO);
     const tone = (t, f0, f1, glide, peak, dec, pv) => {
       const o = c.createOscillator(); o.type = "sine";
       o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + glide);
@@ -1722,22 +1730,24 @@ details[open] p{animation:fup .45s var(--ease) both}
     const TAP = .6;
     const uiD = c.createGain(); uiD.gain.value = TAP; uiD.connect(dry);
     const uiS = c.createGain(); uiS.gain.value = TAP; uiS.connect(send);
-    const tick = (t, k = 1) => {
+    const fx = c.createGain(), fxOut = n => n.connect(uiD);   /* the taps' dry part rides the fx bus; their send part goes straight to uiS */
+    /* rt: the smart pitch variation (+-2 semitones) */
+    const tick = (t, k = 1, rt = 1) => {
       const b = c.createBuffer(1, Math.floor(SR * .03), SR), d = b.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = (r() * 2 - 1) * Math.pow(1 - i / d.length, 3);
       const sN = c.createBufferSource(); sN.buffer = b;
-      const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 3400; f.Q.value = 2.2;
+      const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 3400 * rt; f.Q.value = 2.2;
       const gn = c.createGain(); gn.gain.value = .5 * k;
-      sN.connect(f); f.connect(gn); gn.connect(uiD); gn.connect(uiS); sN.start(t);
-      const o = c.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(2300, t); o.frequency.exponentialRampToValueAtTime(1500, t + .04);
+      sN.connect(f); f.connect(gn); gn.connect(fx); gn.connect(uiS); sN.start(t);
+      const o = c.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(2300 * rt, t); o.frequency.exponentialRampToValueAtTime(1500 * rt, t + .04);
       const og = c.createGain(); og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.12 * k, t + .003); og.gain.exponentialRampToValueAtTime(.0001, t + .07);
-      o.connect(og); og.connect(uiD); o.start(t); o.stop(t + .1);
+      o.connect(og); og.connect(fx); o.start(t); o.stop(t + .1);
     };
-    const chime = (t, k = 1) => {
+    const chime = (t, k = 1, rt = 1) => {
       [[880, 0, .2], [1318.51, .075, .15], [1760, .15, .07]].forEach(([f, dt, v]) => {
-        const o = c.createOscillator(); o.type = "sine"; o.frequency.value = f;
+        const o = c.createOscillator(); o.type = "sine"; o.frequency.value = f * rt;
         const gn = c.createGain(); gn.gain.setValueAtTime(.0001, t + dt); gn.gain.exponentialRampToValueAtTime(v * k, t + dt + .012); gn.gain.exponentialRampToValueAtTime(.0001, t + dt + 1.8);
-        o.connect(gn); gn.connect(uiD); gn.connect(uiS); o.start(t + dt); o.stop(t + dt + 1.9);
+        o.connect(gn); gn.connect(fx); gn.connect(uiS); o.start(t + dt); o.stop(t + dt + 1.9);
       });
     };
     /* calm repeats: the same tap again inside 400 ms plays at half; never more than 2 ringing at once (a third is skipped) */
@@ -1751,10 +1761,32 @@ details[open] p{animation:fup .45s var(--ease) both}
       ring.push(t + (kind === "chime" ? .9 : .1));
       return k;
     };
-    return {plink, tick, chime, tap, r};
+    const route = () => { bedOut(bed); pulseOut(pl); fxOut(fx); };
+    return {plink, tick, chime, tap, r, bed, bedOut, pl, pulseOut, fx, fxOut, airSh, padTone: padF.frequency, route};
   };
   const comp = (c, into) => { const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.knee.value = 10; k.ratio.value = 3; k.attack.value = .004; k.release.value = .3; k.connect(into); return k; };
 
+  /* SMART SOUND (js/smart-sound.js, LIBRARY smart-sound-design): the bed breathes; the drops and bubbles are the signature
+     pulse - one on every second SmartSound beat, so ~4 s apart when engaged and ~6 s at rest (today's density), quicker on a
+     fast scroll; section moods; reading mode on the finder, the lists, the forms and the questions; taps keep the 1205s rules
+     (x0.6, half on a repeat inside 400 ms, never more than 2 ringing) plus +-2 semitones / +-1.5 dB; idle 60 s -> near silence */
+  const MOOD = [["#top", "fwd"], ["#shelves", "def"], ["#find", "read"], ["#stock", "read"], ["#rx", "def"], ["#branches", "def"],
+                ["#pharmacist", "mat"], ["#wholesale", "lab"], ["#family", "mat"], ["#tips", "mat"], ["#faq", "read"], [".ftr", "def"]];
+  const bedDb = S => S.idle ? -30 : SmartSound.moods[S.mood].mus + (S.reading ? -6 : 0) + (S.breath ? -9 : 0);
+  const smartOf = (c, a, live, rnd) => {
+    let n = 0;
+    return SmartSound({ctx: c, live, rnd, music: a.bed, musicOut: a.bedOut, pulse: a.pl, pulseOut: a.pulseOut, fx: a.fx, fxOut: a.fxOut,
+      musicTone: a.padTone,
+      firePulse: (t, k) => {
+        if (n++ % 2) return;
+        const pv = rnd() * 1.6 - .8;
+        a.plink(t, rnd() < .6 ? "drop" : "bubble", pv, (.8 + rnd() * .3) * k);
+        if (live) setTimeout(() => answer(pv), Math.max(0, (t - c.currentTime) * 1000) + 60);
+      },
+      sections: live ? MOOD.map(([s, m]) => ({el: $(s), mood: m})).filter(x => x.el) : [],
+      readingEls: live ? ["#rxf", "#qf", "#basket"].map(s => $(s)).filter(Boolean) : []});
+  };
+  let ss = null, airT = 0, airDb = 0;
   let ctx = null, master = null, api = null, isOn = false, plinkT = 0, susT = 0, hiddenPause = false;
   const save = v => { try { localStorage.setItem("ss-sound", v); } catch (e) {} };
   const ensure = () => {
@@ -1763,6 +1795,7 @@ details[open] p{animation:fup .45s var(--ease) both}
     master = ctx.createGain(); master.gain.value = 0;
     master.connect(comp(ctx, ctx.destination));
     api = garden(ctx, master, 98765);
+    if (window.SmartSound) ss = smartOf(ctx, api, true, Math.random); else api.route();
     return true;
   };
   const ramp = (to, secs) => { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(to, t + secs); };
@@ -1779,7 +1812,7 @@ details[open] p{animation:fup .45s var(--ease) both}
   };
   const loop = () => {
     clearTimeout(plinkT);
-    if (!isOn || hiddenPause) return;
+    if (!isOn || hiddenPause || ss) return;
     const pv = (Math.random() * 1.6 - .8);
     api.plink(ctx.currentTime + .06, Math.random() < .6 ? "drop" : "bubble", pv, .8 + Math.random() * .3);
     setTimeout(() => answer(pv), 60);
@@ -1791,11 +1824,16 @@ details[open] p{animation:fup .45s var(--ease) both}
     isOn = true; hiddenPause = false;
     if (ctx.state !== "running") ctx.resume();
     ramp(GAIN, 2);
-    clearTimeout(plinkT); plinkT = setTimeout(loop, 1400);
+    clearTimeout(plinkT);
+    if (ss) {
+      ss.start(); clearInterval(airT);
+      airT = setInterval(() => { const S = ss.state(), d = bedDb(S); if (d !== airDb) { airDb = d; api.airSh.gain.setTargetAtTime(Math.pow(10, d / 20), ctx.currentTime, S.idle ? 2.6 : 1.5); } }, 200);
+    } else plinkT = setTimeout(loop, 1400);
     save("1");
   };
   const off = () => {
     isOn = false; clearTimeout(plinkT);
+    if (ss) { ss.stop(); clearInterval(airT); }
     if (ctx) { ramp(0, 1.2); clearTimeout(susT); susT = setTimeout(() => { if (!isOn && ctx.state === "running") ctx.suspend(); }, 1350); }
     save("0");
   };
@@ -1821,8 +1859,9 @@ details[open] p{animation:fup .45s var(--ease) both}
     if (!isOn || !api) return;
     const el = e.target.closest("[data-chime], .btn, .tabs button, .qty button, summary, .br, #map .pin, .menu-b, .cat, .x, .totop, .soc a, .fchip, .fsug li");
     if (!el) return;
-    const ch = el.matches("[data-chime]");
-    api.tap(ctx.currentTime + (ch ? .01 : .005), ch ? "chime" : "tick");
+    const ch = el.matches("[data-chime]"), t = ctx.currentTime + (ch ? .01 : .005);
+    if (ss) { const v = ss.tap(t, ch ? .9 : .1); if (v) (ch ? api.chime : api.tick)(t, v.gain, v.rate); }
+    else api.tap(t, ch ? "chime" : "tick");
   }, true);
 
   /* siteSound.preview(seconds): the same garden bed rendered offline, as a base64 16-bit PCM stereo 44.1 kHz WAV */
@@ -1844,12 +1883,27 @@ details[open] p{animation:fup .45s var(--ease) both}
     const m = c.createGain(); m.connect(comp(c, c.destination));
     const fi = Math.min(2, secs * .25), fo = Math.min(1, secs * .15);
     m.gain.setValueAtTime(0, 0); m.gain.linearRampToValueAtTime(GAIN, fi); m.gain.setValueAtTime(GAIN, Math.max(fi, secs - fo)); m.gain.linearRampToValueAtTime(0, secs);
-    const a = garden(c, m, 98765);
+    const a = garden(c, m, 98765); a.route();
     let t = .7;
     while (t < secs - .5) { a.plink(t, a.r() < .6 ? "drop" : "bubble", a.r() * 1.6 - .8, .8 + a.r() * .3); t += 1.9 + a.r() * 4.3; }
     return wav64(await c.startRendering());
   };
-  window.siteSound = {on, off, preview};
+  /* siteSound.visit(sec, script): the scripted visit rendered offline through SmartSound -> {wav (base64), log} */
+  const visit = async (sec, script) => {
+    if (!OAC || !window.SmartSound) throw new Error("no OfflineAudioContext or SmartSound");
+    const rate = 44100, c = new OAC(2, Math.round(rate * sec), rate);
+    const m = c.createGain(); m.connect(comp(c, c.destination));
+    m.gain.setValueAtTime(0, 0); m.gain.linearRampToValueAtTime(GAIN, 2);
+    const a = garden(c, m, 98765);
+    let z = 4242; const rnd = () => (z = z * 16807 % 2147483647) / 2147483647;
+    const s = smartOf(c, a, false, rnd), taps = [];
+    const log = s.simulate(sec, script, {onTap: (t, kind, v) => { taps.push([+t.toFixed(2), kind, +v.gain.toFixed(3)]); (kind === "chime" ? a.chime : a.tick)(t, v.gain, v.rate); }});
+    let last = null;
+    log.music.forEach(([t, d]) => { if (d !== last) { a.airSh.gain.setTargetAtTime(Math.pow(10, d / 20), t, d <= -30 ? 2.6 : 1.5); last = d; } });
+    log.taps = taps;
+    return {wav: wav64(await c.startRendering()), log};
+  };
+  window.siteSound = {on, off, preview, visit};
 
   /* a section far from the screen pauses its looping CSS animations (.offscr): a phone repaints every running one */
   if ("IntersectionObserver" in window) { const oio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("offscr", !e.isIntersecting)), {rootMargin: "320px 0px"}); $$("main > section, .ftr").forEach(el => oio.observe(el)); }
