@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1205u2">
+<meta name="build" content="1205u3">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stop Step Pharmacy · Kairaba Avenue, Serrekunda · The Gambia since 1998</title>
@@ -28,7 +28,6 @@
 <link rel="preload" as="image" type="image/avif" imagesrcset="img/hero-m-600.avif 600w, img/hero-m.avif 896w" imagesizes="100vw" media="(max-width:700px)" fetchpriority="high">
 <link rel="preload" as="image" type="image/avif" imagesrcset="img/hero-1000.avif 1000w, img/hero.avif 1600w" imagesizes="(max-width:1240px) 55vw, 700px" media="(min-width:701px)" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="fonts/manrope-latin.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="fonts/worksans-latin.woff2" crossorigin>
 <script>
 (function(){var d=document.documentElement;d.classList.add("js");
 var c=navigator.connection||{};if(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||""))d.classList.add("lite");
@@ -458,7 +457,6 @@ if(!rm&&!seen&&location.hash.indexOf("still")<0)d.classList.add("intro");})();
 </script>
 <style>
 @font-face{font-family:"Manrope";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/manrope-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Work Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/worksans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* VOICE calm, natural and neighbourly: a Gambian family pharmacy since 1998, a step from home
    IDEA a moss-and-flower capsule floating in soft garden light, like a botanical print in a quiet shop window
    PICTURE the moss capsule on the right of the hero inside a thin glass ring, bubbles drifting up through green light
@@ -1819,6 +1817,14 @@ details[open] p{animation:fup .45s var(--ease) both}
     addEventListener("scroll", function s() { if (scrollY > 200) { go(); removeEventListener("scroll", s); } }, {passive: true});
   }
 
+  /* the text font (Work Sans, 50 KB) is fetched after the hero photo, so on 3G the photo comes first; the same file, the same look */
+  {
+    let done = 0;
+    const ws = () => { if (done++) return; try { const f = new FontFace("Work Sans", "url(fonts/worksans-latin.woff2) format('woff2')", {weight: "400 700", style: "normal", display: "swap", unicodeRange: "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"}); document.fonts.add(f); f.load().catch(() => {}); } catch (e) {} };
+    const hi = $(".hero .pic img");
+    if (!hi || hi.complete) ws(); else { hi.addEventListener("load", ws, {once: true}); hi.addEventListener("error", ws, {once: true}); setTimeout(ws, 3000); }
+  }
+
   /* stock list: the shop without prices; we confirm stock and price on WhatsApp */
   const groups = [
     ["Everyday medicines", [["Pain and fever relief", "Tablets, or syrup for children"], ["Cold and flu relief", "Ask which one is right for you"], ["Oral rehydration salts", "For diarrhoea and dehydration"], ["Antacid", "For heartburn and indigestion"]]],
@@ -2456,7 +2462,7 @@ details[open] p{animation:fup .45s var(--ease) both}
      on the click of the same press).
 
    THE HOOK (after the page's own script, or at the end of <body>):
-      <script src="js/haptics.js?v=1205u2"><\/script>
+      <script src="js/haptics.js?v=1205u3"><\/script>
       Haptics.bind({cta: '.btn.cu,.wa,.callf', tap: '.btn,.ask,summary,.nav a,.mnav a', skip: '[type=submit]'});
       // in the form's submit handler: valid -> Haptics.ok(); invalid -> Haptics.tap()
    API (stable, shared with other sites): Haptics.tap() · Haptics.cta() · Haptics.ok() · Haptics.bind({cta,tap,skip}) · Haptics.can
