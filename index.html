@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1205t">
+<meta name="build" content="1205u2">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stop Step Pharmacy · Kairaba Avenue, Serrekunda · The Gambia since 1998</title>
@@ -25,11 +25,10 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23173b26'/%3E%3Cg stroke-linecap='round' stroke-width='3.4' fill='none'%3E%3Cpath d='M8 29h24' stroke='%23fff'/%3E%3Cpath d='M15 21.5h17' stroke='%238db255'/%3E%3Cpath d='M22 14h10' stroke='%23cfe0a8'/%3E%3C/g%3E%3Ccircle cx='13' cy='12.5' r='2.7' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" imagesrcset="img/hero-m-600.jpg 600w, img/hero-m.jpg 896w" imagesizes="100vw" media="(max-width:700px)" fetchpriority="high">
-<link rel="preload" as="image" imagesrcset="img/hero-1000.jpg 1000w, img/hero.jpg 1600w" imagesizes="(max-width:1240px) 55vw, 700px" media="(min-width:701px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" imagesrcset="img/hero-m-600.avif 600w, img/hero-m.avif 896w" imagesizes="100vw" media="(max-width:700px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" imagesrcset="img/hero-1000.avif 1000w, img/hero.avif 1600w" imagesizes="(max-width:1240px) 55vw, 700px" media="(min-width:701px)" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="fonts/manrope-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/worksans-latin.woff2" crossorigin>
 <script>
 (function(){var d=document.documentElement;d.classList.add("js");
 var c=navigator.connection||{};if(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||""))d.classList.add("lite");
@@ -39,7 +38,103 @@ if(!rm&&!seen&&location.hash.indexOf("still")<0)d.classList.add("intro");})();
 <!-- THE FIRST SWIPE (no cover, no words): until the first touch ends the page holds the finger and follows it; on lift the sound
      unlocks (js/sound-unlock.js) and the page glides on. Stands aside for tools (window.__vt, #still). -->
 <script>window.__fsEngine='SSND'</script>
-<script src="js/first-swipe-unlock.js?v=1205t"></script>
+<script>/* js/first-swipe-unlock.js, inlined */
+/* first-swipe-unlock.js - sound on phones with NO opening screen: the visitor's first swipe on the first screen starts it.
+   Master copy: Websites\tools\first-swipe-unlock.js. Lifted from the Africell variant B head script
+   (clients\africell-concept\site-b\index.html), the one Mhamad chose on his iPhone 2026-12-04. LIBRARY: phone-sound-unlock.
+
+   WHY. No phone plays sound before a touch, and a swipe that SCROLLS is not a touch the browser accepts. So until the first
+   touch has ended, the PAGE holds the finger (touch-action:none on the first screen + a non-passive touchmove) and moves
+   itself under it. The touchend is then a real gesture: sound-unlock.js unlocks the audio inside it, and the page glides on
+   with the phone's own momentum curve, in the same direction, as if the swipe had simply scrolled. A tap unlocks without
+   scrolling. From the second gesture on, scrolling is the browser's own. No words, no button, no chevron, no cover.
+
+   WIRE IT (4 steps)
+   1. It must run before the first touch and before the deferred scripts: paste this file INLINE in a <script> in <head>
+      (as Africell does), or load it there with a plain <script src="..."> - never defer, never async, never at the end.
+   2. One style line in <head>, with YOUR first-screen selectors (the hero and anything fixed over it, e.g. the header):
+         <style>.fs-on .hero,.fs-on .header{touch-action:none}</style>
+      The script puts the class fs-on on <html> while it is armed and takes it off after the first touch.
+   3. The sound engine is a global object with ac() = its ONE AudioContext getter (may create it; it is built silently while
+      the finger lands, so the lift has nothing heavy left). Its name defaults to AfSound; another name:
+         <script>window.__fsEngine='SND'<\/script>   before this script.
+   4. tools\sound-unlock.js is loaded before the engine, and the engine calls it with NO cover:
+         SoundUnlock({context:ENGINE.ac, start:ENGINE.start, isOn:ENGINE.wants, cover:null});
+      sound-unlock.js listens for every touchend / click / key on the page and unlocks inside it. No intro element, no
+      intro.js / intro.css, no su-on class, no hint line.
+   Nothing on the page may wait for an "enter" event: with no cover the hero entrance plays from page load.
+
+   IT STANDS ASIDE (the page stays a plain page) when: there is no Web Audio; a tool drives the page (window.__vt =
+   smooth.py's clock); the URL has #still or #intro-delay; the sound engine never arrived (checked 60 ms after
+   DOMContentLoaded). Desktop: the first click or key is the unlock; the wheel just scrolls.
+
+   CHECK. Phone emulation with touch: one swipe on the first screen -> the page followed the finger and kept gliding,
+   navigator.userActivation.hasBeenActive is true, SoundUnlock.instance.state() shows ctx 'running' and started true,
+   <html> no longer has fs-on, the next swipe scrolls natively. A tap: sound on, scrollY unchanged, and the tapped button
+   still gets its click. The real test: an iPhone with the silent switch on. */
+(function (W) {
+  var AC = W.AudioContext || W.webkitAudioContext;
+  if (!AC || W.__vt || /#still|intro-delay/.test(location.hash)) return;
+  var M = Math, D = document, d = D.documentElement, ENG = W.__fsEngine || 'AfSound';
+  var armed = true, dead = false, pre = false, id = null, x0 = 0, y0 = 0, s0 = 0, slop = 0, moved = false, S = [], raf = 0, TAU = 500;
+  var NP = { capture: true, passive: false }, P = { capture: true, passive: true };
+  d.className += ' fs-on';
+  /* Medicare: html has scroll-behavior:smooth, which would turn every scrollTo below into a slow animation - the page must sit under the finger */
+  function go(y) { try { W.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (x) { W.scrollTo(0, y); } }
+  function eng() { return W[ENG]; }
+  function top() { return W.pageYOffset || d.scrollTop || 0; }
+  function lim() { return M.max(0, d.scrollHeight - W.innerHeight); }
+  function find(l, i) { for (var k = 0; k < l.length; k++) if (l[k].identifier === i) return l[k]; return null; }
+  /* an event's own time when it is on the page clock (a late handler must not shorten the swipe), else now */
+  function T(e) { var n = performance.now(), t = e.timeStamp; return t > 0 && n - t >= 0 && n - t < 400 ? t : n; }
+  function halt() { if (raf) { cancelAnimationFrame(raf); raf = 0; } W.removeEventListener('touchstart', halt, P); W.removeEventListener('wheel', halt, P); W.removeEventListener('keydown', halt, P); }
+  function release() {
+    if (!armed) return; armed = false; d.classList.remove('fs-on');
+    D.removeEventListener('touchstart', ts, P); D.removeEventListener('touchmove', tm, NP);
+    D.removeEventListener('touchend', te, P); D.removeEventListener('touchcancel', te, P);
+    W.removeEventListener('mousedown', desk, P); W.removeEventListener('keydown', desk, P);
+  }
+  function desk() { if (dead || eng()) release(); }
+  function ts(e) {
+    halt(); if (id !== null) return;
+    var t = e.changedTouches[0]; id = t.identifier; x0 = t.clientX; y0 = t.clientY; s0 = top(); moved = false; S = [[T(e), y0]];
+    /* the sound engine is built while the finger lands (silent, suspended), so the lift has nothing heavy left: resume and play */
+    if (!pre && eng() && eng().ac) { pre = true; try { eng().ac(); } catch (x) { /* */ } }
+  }
+  function tm(e) {
+    if (id === null) return; var t = find(e.touches, id); if (!t) return; var dy = y0 - t.clientY;
+    /* inside a tap's own wobble nothing is cancelled (a cancelled touchmove costs the tap its click on an iPhone); past it, the finger is the page's */
+    if (!moved) { if (M.abs(dy) < 8 && M.abs(x0 - t.clientX) < 8) return; moved = true; slop = M.max(-8, M.min(8, dy)); }
+    if (e.cancelable) e.preventDefault();
+    S.push([T(e), t.clientY]); if (S.length > 16) S.shift();
+    go(M.max(0, M.min(lim(), s0 + dy - slop)));
+  }
+  function te(e) {
+    if (id === null || !find(e.changedTouches, id)) return; id = null;
+    var end = e.type === 'touchend', a = top(), mx = lim(), tE = T(e);
+    /* the sound engine is in (or will never come): this touch was the unlock, the page is the browser's again */
+    if (end && (dead || eng() || (W.SoundUnlock && W.SoundUnlock.instance))) release();
+    if (!moved || !end) return;
+    /* the finger's speed over its last 100 ms (px per ms, + = page goes down); a finger that rested before lifting gives none */
+    var n = S.length, l = S[n - 1], i = n - 1, v = 0;
+    if (tE - l[0] < 90) { while (i > 0 && l[0] - S[i - 1][0] <= 100) i--; if (l[0] - S[i][0] < 12) i = 0; var dt = l[0] - S[i][0]; if (dt > 0) v = (S[i][1] - l[1]) / dt; }
+    v = M.max(-6, M.min(6, v)); if (M.abs(v) < .1) return;
+    /* the glide: the speed dies off by e every 500 ms - the iPhone's own momentum - on the clock of the lift itself */
+    W.addEventListener('touchstart', halt, P); W.addEventListener('wheel', halt, P); W.addEventListener('keydown', halt, P);
+    raf = requestAnimationFrame(function f(now) {
+      var k = M.exp(-M.max(0, now - tE) / TAU), y = a + v * TAU * (1 - k);
+      if (y <= 0 || y >= mx) { go(y <= 0 ? 0 : mx); halt(); return; }
+      go(y); if (M.abs(v) * k < .02) { halt(); return; }
+      raf = requestAnimationFrame(f);
+    });
+  }
+  D.addEventListener('touchstart', ts, P); D.addEventListener('touchmove', tm, NP); D.addEventListener('touchend', te, P); D.addEventListener('touchcancel', te, P);
+  /* desktop: the first click or key is the unlock (sound-unlock.js); the wheel just scrolls */
+  W.addEventListener('mousedown', desk, P); W.addEventListener('keydown', desk, P);
+  /* the sound files never arrived: nothing to unlock, never hold the page */
+  D.addEventListener('DOMContentLoaded', function () { setTimeout(function () { if (!eng()) { dead = true; if (id === null) release(); } }, 60); });
+})(window);
+</script>
 <style>.fs-on .hero,.fs-on .hdr,.fs-on .bbar,.fs-on .wa,.fs-on .callf{touch-action:none}</style>
 <script type="application/ld+json">
 {
@@ -362,6 +457,8 @@ if(!rm&&!seen&&location.hash.indexOf("still")<0)d.classList.add("intro");})();
 }
 </script>
 <style>
+@font-face{font-family:"Manrope";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/manrope-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Work Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/worksans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* VOICE calm, natural and neighbourly: a Gambian family pharmacy since 1998, a step from home
    IDEA a moss-and-flower capsule floating in soft garden light, like a botanical print in a quiet shop window
    PICTURE the moss capsule on the right of the hero inside a thin glass ring, bubbles drifting up through green light
@@ -934,7 +1031,7 @@ details[open] p{animation:fup .45s var(--ease) both}
     </div>
     <div class="pic" id="pic">
       <div class="pg"><div class="ppar"><div class="pfl">
-        <picture><source media="(max-width:700px)" srcset="img/hero-m-600.jpg 600w, img/hero-m.jpg 896w" sizes="100vw"><img src="img/hero.jpg" srcset="img/hero-1000.jpg 1000w, img/hero.jpg 1600w" sizes="(max-width:1240px) 55vw, 700px" width="1600" height="896" alt="A medicine capsule covered in green moss, moringa leaves and small white flowers, floating in soft garden light" fetchpriority="high"></picture>
+        <picture><source media="(max-width:700px)" type="image/avif" srcset="img/hero-m-600.avif 600w, img/hero-m.avif 896w" sizes="100vw"><source media="(max-width:700px)" type="image/webp" srcset="img/hero-m-600.webp 600w, img/hero-m.webp 896w" sizes="100vw"><source media="(max-width:700px)" srcset="img/hero-m-600.jpg 600w, img/hero-m.jpg 896w" sizes="100vw"><source type="image/avif" srcset="img/hero-1000.avif 1000w, img/hero.avif 1600w" sizes="(max-width:1240px) 55vw, 700px"><source type="image/webp" srcset="img/hero-1000.webp 1000w, img/hero.webp 1600w" sizes="(max-width:1240px) 55vw, 700px"><img src="img/hero.jpg" srcset="img/hero-1000.jpg 1000w, img/hero.jpg 1600w" sizes="(max-width:1240px) 55vw, 700px" width="1600" height="896" alt="A medicine capsule covered in green moss, moringa leaves and small white flowers, floating in soft garden light" fetchpriority="high"></picture>
       </div></div></div>
       <div class="ring" aria-hidden="true"><div class="rpar"><svg viewBox="0 0 100 100"><circle class="r1" cx="50" cy="50" r="49.4" pathLength="100"/><circle class="r2" cx="50" cy="50" r="48.2"/></svg><div class="glint"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49.4" pathLength="100"/></svg></div></div></div>
     </div>
@@ -1049,7 +1146,7 @@ details[open] p{animation:fup .45s var(--ease) both}
 
 <section class="band sheet-s" id="pharmacist" style="background:#fff">
   <div class="wrap ph-g">
-    <figure class="ph rv"><span class="zw"><img src="img/pharmacist.jpg" srcset="img/pharmacist-600.jpg 600w, img/pharmacist.jpg 960w" sizes="(max-width:860px) 92vw, 480px" width="960" height="1200" alt="A pharmacist helps a customer choose a product at the shelf" loading="lazy" data-par=".07"></span></figure>
+    <figure class="ph rv"><span class="zw"><picture><source type="image/avif" srcset="img/pharmacist-600.avif 600w, img/pharmacist.avif 960w" sizes="(max-width:860px) 92vw, 480px"><source type="image/webp" srcset="img/pharmacist-600.webp 600w, img/pharmacist.webp 960w" sizes="(max-width:860px) 92vw, 480px"><img src="img/pharmacist.jpg" srcset="img/pharmacist-600.jpg 600w, img/pharmacist.jpg 960w" sizes="(max-width:860px) 92vw, 480px" width="960" height="1200" alt="A pharmacist helps a customer choose a product at the shelf" loading="lazy" data-par=".07"></picture></span></figure>
     <div class="rv" style="--i:1">
       <p class="eb"><i></i>Advice</p>
       <h2>Ask a pharmacist before you buy</h2>
@@ -1069,7 +1166,7 @@ details[open] p{animation:fup .45s var(--ease) both}
     <div class="head rv"><div><p class="eb"><i></i>Wholesale and supply</p><h2>A licensed importer, supplying clinics and pharmacies</h2></div><p class="lede">Stop Step is a licensed pharmaceutical importer and a distributor of medicines and allied medicinal products, with pharma consultancy for professionals. Ask for a quote on WhatsApp.</p></div>
     <div class="ws-g">
       <div class="ws-vis rv">
-        <figure class="ph"><span class="zw"><img src="img/wholesale.jpg" srcset="img/wholesale-600.jpg 600w, img/wholesale.jpg 960w" sizes="(max-width:860px) 92vw, 520px" width="960" height="1200" alt="Medicine bottles on a pharmacy shelf" loading="lazy" data-par=".06"></span></figure>
+        <figure class="ph"><span class="zw"><picture><source type="image/avif" srcset="img/wholesale-600.avif 600w, img/wholesale.avif 960w" sizes="(max-width:860px) 92vw, 520px"><source type="image/webp" srcset="img/wholesale-600.webp 600w, img/wholesale.webp 960w" sizes="(max-width:860px) 92vw, 520px"><img src="img/wholesale.jpg" srcset="img/wholesale-600.jpg 600w, img/wholesale.jpg 960w" sizes="(max-width:860px) 92vw, 520px" width="960" height="1200" alt="Medicine bottles on a pharmacy shelf" loading="lazy" data-par=".06"></picture></span></figure>
         <div class="lic">
           <svg class="guil" id="guil" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
           <span class="k">Licensed pharmaceutical importer</span>
@@ -1109,7 +1206,7 @@ details[open] p{animation:fup .45s var(--ease) both}
     </ol>
     <div class="fam">
       <article class="famc rv">
-        <figure class="ph"><span class="live"><i class="dot on"></i>Open 24 hours</span><span class="zw"><img src="img/family-medicare.jpg" srcset="img/family-medicare-720.jpg 720w, img/family-medicare.jpg 1200w" sizes="(max-width:860px) 92vw, 600px" width="1200" height="750" alt="A nurse in green scrubs with a stethoscope" loading="lazy" data-par=".05"></span></figure>
+        <figure class="ph"><span class="live"><i class="dot on"></i>Open 24 hours</span><span class="zw"><picture><source type="image/avif" srcset="img/family-medicare-720.avif 720w, img/family-medicare.avif 1200w" sizes="(max-width:860px) 92vw, 600px"><source type="image/webp" srcset="img/family-medicare-720.webp 720w, img/family-medicare.webp 1200w" sizes="(max-width:860px) 92vw, 600px"><img src="img/family-medicare.jpg" srcset="img/family-medicare-720.jpg 720w, img/family-medicare.jpg 1200w" sizes="(max-width:860px) 92vw, 600px" width="1200" height="750" alt="A nurse in green scrubs with a stethoscope" loading="lazy" data-par=".05"></picture></span></figure>
         <div class="t">
           <span class="tag">Hospital · Brusubi</span>
           <h3>Medicare</h3>
@@ -1118,7 +1215,7 @@ details[open] p{animation:fup .45s var(--ease) both}
         </div>
       </article>
       <article class="famc rv" style="--i:1">
-        <figure class="ph"><span class="zw"><img src="img/family-medilab.jpg" srcset="img/family-medilab-720.jpg 720w, img/family-medilab.jpg 1200w" sizes="(max-width:860px) 92vw, 600px" width="1200" height="750" alt="A laboratory scientist working with a pipette" loading="lazy" data-par=".05"></span></figure>
+        <figure class="ph"><span class="zw"><picture><source type="image/avif" srcset="img/family-medilab-720.avif 720w, img/family-medilab.avif 1200w" sizes="(max-width:860px) 92vw, 600px"><source type="image/webp" srcset="img/family-medilab-720.webp 720w, img/family-medilab.webp 1200w" sizes="(max-width:860px) 92vw, 600px"><img src="img/family-medilab.jpg" srcset="img/family-medilab-720.jpg 720w, img/family-medilab.jpg 1200w" sizes="(max-width:860px) 92vw, 600px" width="1200" height="750" alt="A laboratory scientist working with a pipette" loading="lazy" data-par=".05"></picture></span></figure>
         <div class="t">
           <span class="tag">Diagnostics</span>
           <h3>MEDILAB Diagnostic Centre</h3>
@@ -1134,8 +1231,8 @@ details[open] p{animation:fup .45s var(--ease) both}
   <div class="wrap">
     <div class="head rv"><div><p class="eb"><i></i>From the counter</p><h2>Small health tips from the counter</h2></div><p class="lede">General advice for everyday life. For anything about your own health, ask the pharmacist or your doctor.</p></div>
     <div class="tips">
-      <article class="tip rv"><img src="img/tip-water.jpg" srcset="img/tip-water-600.jpg 600w, img/tip-water.jpg 1000w" sizes="(max-width:860px) 92vw, 400px" width="1000" height="750" alt="A glass of water with lime beside a water bottle in the sun" loading="lazy"><div class="t"><h3>Drink before you are thirsty</h3><p>In the hot months, keep a bottle with you and sip through the day. Children and older people feel thirst later, so offer water often.</p></div></article>
-      <article class="tip rv" style="--i:1"><img src="img/tip-net.jpg" srcset="img/tip-net-600.jpg 600w, img/tip-net.jpg 1000w" sizes="(max-width:860px) 92vw, 400px" width="1000" height="750" alt="A mosquito net tied over a bed" loading="lazy"><div class="t"><h3>Sleep under a treated net</h3><p>Tuck the net under the mattress every night, most of all in the rainy season. Check it for holes and replace it when it is torn.</p></div></article>
+      <article class="tip rv"><picture><source type="image/avif" srcset="img/tip-water-600.avif 600w, img/tip-water.avif 1000w" sizes="(max-width:860px) 92vw, 400px"><source type="image/webp" srcset="img/tip-water-600.webp 600w, img/tip-water.webp 1000w" sizes="(max-width:860px) 92vw, 400px"><img src="img/tip-water.jpg" srcset="img/tip-water-600.jpg 600w, img/tip-water.jpg 1000w" sizes="(max-width:860px) 92vw, 400px" width="1000" height="750" alt="A glass of water with lime beside a water bottle in the sun" loading="lazy"></picture><div class="t"><h3>Drink before you are thirsty</h3><p>In the hot months, keep a bottle with you and sip through the day. Children and older people feel thirst later, so offer water often.</p></div></article>
+      <article class="tip rv" style="--i:1"><picture><source type="image/avif" srcset="img/tip-net-600.avif 600w, img/tip-net.avif 1000w" sizes="(max-width:860px) 92vw, 400px"><source type="image/webp" srcset="img/tip-net-600.webp 600w, img/tip-net.webp 1000w" sizes="(max-width:860px) 92vw, 400px"><img src="img/tip-net.jpg" srcset="img/tip-net-600.jpg 600w, img/tip-net.jpg 1000w" sizes="(max-width:860px) 92vw, 400px" width="1000" height="750" alt="A mosquito net tied over a bed" loading="lazy"></picture><div class="t"><h3>Sleep under a treated net</h3><p>Tuck the net under the mattress every night, most of all in the rainy season. Check it for holes and replace it when it is torn.</p></div></article>
       <article class="tip rv" style="--i:2"><div class="ill" role="img" aria-label="Drawing of the sun beside a medicine bottle"><svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="34" cy="30" r="13" fill="#f2c94c"/><g stroke="#f2c94c" stroke-width="3" stroke-linecap="round"><path d="M34 6v6M34 48v6M10 30h6M52 30h6M17 13l4 4M47 43l4 4M17 47l4-4M47 17l4-4"/></g><rect x="66" y="22" width="34" height="46" rx="8" fill="#fff" stroke="#173b26" stroke-width="3"/><rect x="72" y="14" width="22" height="10" rx="3" fill="#4f7a2e"/><path d="M76 44h14M83 37v14" stroke="#4f7a2e" stroke-width="3" stroke-linecap="round"/></svg></div><div class="t"><h3>Keep medicines out of the heat</h3><p>Store them in a cool, dry cupboard, away from windows, cars and the kitchen stove. Ask us which ones need the fridge.</p></div></article>
     </div>
   </div>
@@ -1209,9 +1306,438 @@ details[open] p{animation:fup .45s var(--ease) both}
   </div>
 </div>
 
-<script src="js/afscroll.js?v=1205t"></script>
-<script src="js/sound-unlock.js?v=1205t"></script>
-<script src="js/smart-sound.js?v=1205t"></script>
+<script>/* js/afscroll.js, inlined */
+/* AfScroll - where the page REALLY is, on every frame.
+   An iPhone scrolls on its own thread and tells the page its position late: every frame while the finger is on the glass, but
+   only about 10 times a second while the page glides after a flick. Anything a script places from window.scrollY (or from
+   getBoundingClientRect) then stands still for 6-8 frames and jumps: "it moves in pieces". No emulator shows it.
+   This keeps the last reported position and its speed, and between two reports carries the position forward the way the
+   glide really goes (the speed dies off like iOS momentum). When the true number lands it blends to it. Scripts ask
+   AfScroll.get(now) once per frame instead of reading the scroll position, and AfScroll.on(fn) gives them a frame on every
+   frame the page is moving - not only when a scroll event happens to arrive.
+   Desktop (mouse, wheel, smooth scroll) is untouched: get() returns the plain scroll position there. */
+(function (W) {
+  'use strict';
+  if (W.AfScroll) return;
+  var M = Math, d = document;
+  var touch = !!(W.matchMedia && W.matchMedia('(hover: none), (pointer: coarse)').matches) || /Android|iPhone|iPad/i.test(navigator.userAgent);
+  if (/[?&]predict=0/.test(location.search)) touch = false;   // ?predict=0 : a test switch
+  var TAU = 500;              // iOS momentum: the speed falls by e every ~500 ms
+  var lastY = W.scrollY || 0, lastT = performance.now(), v = 0, gap = 16, cur = lastY, curT = 0, memoT = -1, subs = [], raf = 0, maxY = 1e9, limT = 0, finger = false;
+  function limits() { maxY = M.max(0, (d.documentElement.scrollHeight || 0) - (W.innerHeight || 0)); }
+  W.addEventListener('scroll', function () {
+    var t = performance.now(), y = W.scrollY || 0, dt = t - lastT;
+    if (dt > 2 && dt < 320) {
+      var vr = (y - lastY) / dt;
+      if (M.abs(vr) > 14) v = 0;                                   // a jump (a link, a script), not a finger: nothing to carry on
+      else { v = dt > 28 ? vr * M.exp(-dt / 2 / TAU) : vr; gap = dt > gap ? M.min(dt, 220) : gap + (dt - gap) * 0.3; }   // late reports: the speed NOW is lower than the average since the last one
+    } else if (dt >= 320) { v = 0; gap = 16; }
+    lastY = y; lastT = t; if (t - limT > 1500) { limT = t; limits(); } wake();
+  }, { passive: true });
+  // finger on the glass: reports come every frame, so carry on for one frame at most; released: the glide reports late
+  W.addEventListener('touchstart', function () { finger = true; }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (e) { W.addEventListener(e, function (ev) { finger = !!(ev.touches && ev.touches.length); }, { passive: true }); });
+  function predicted(now) {
+    if (!touch) return lastY;
+    var age = Math.max(0, now - lastT);
+    if (age > 450 || !v) return lastY;
+    var a = M.min(age, finger ? 24 : M.max(140, gap * 1.25));     // never run further ahead than the next report is due
+    var y = lastY + v * TAU * (1 - M.exp(-a / TAU));
+    return lastY < 0 || lastY > maxY ? lastY : M.max(0, M.min(maxY, y));   // the rubber band at the ends is the phone's own
+  }
+  function get(now) {
+    if (!touch) return W.scrollY || 0;
+    if (now === memoT) return cur;
+    memoT = now;
+    var target = predicted(now), dt = curT ? M.min(100, now - curT) : 0; curT = now;
+    // a short blend hides the small correction when a true number lands
+    cur = dt ? cur + (target - cur) * (1 - M.exp(-dt / 40)) : target;
+    if (M.abs(target - cur) < 0.05 || M.abs(target - cur) > 2400) cur = target;
+    return cur;
+  }
+  function loop(now) {
+    raf = 0;
+    var y = get(now);
+    for (var i = 0; i < subs.length; i++) { try { subs[i](y, now); } catch (e) { /* */ } }
+    if (now - lastT < 600 || M.abs(predicted(now) - cur) > 0.05) raf = W.requestAnimationFrame(loop); else curT = 0;
+  }
+  function wake() { if (touch && subs.length && !raf) raf = W.requestAnimationFrame(loop); }
+  W.addEventListener('resize', limits); W.addEventListener('load', limits); limits();
+  W.AfScroll = {
+    touch: touch,
+    get: get,                                                     // the page's position on this frame
+    ahead: function (now) { return touch ? get(now) - (W.scrollY || 0) : 0; },   // how far the page really is past what layout reports
+    on: function (fn) { subs.push(fn); },                          // fn(y, now) on every frame while the page moves (touch screens)
+    stat: function () { return { gap: M.round(gap), v: +v.toFixed(2) }; }
+  };
+})(window);
+</script>
+<script>/* js/sound-unlock.js, inlined */
+/* sound-unlock.js - website sound that really starts on phones. Plain script, no build. Master copy: Websites\tools\sound-unlock.js
+   (copy it into the site as js/sound-unlock.js; LIBRARY page: phone-sound-unlock).
+
+   WHAT IT FIXES
+   1. A swipe that scrolls is NOT a user activation (iOS Safari, Chrome): a visitor who only scrolls never hears the sound.
+      -> the site's opening screen (the "cover") stays up until the first touch and catches it: touch-action:none and a
+      non-passive touchmove, so the first finger cannot become a scroll and its touchend / pointerup / click unlocks audio.
+      A quiet "Touch to enter" line (text only, no button) fades in after `hintDelay`. Desktop: click or key unlocks, wheel
+      enters. Reduced motion: the hint does not pulse (the page makes its cover static).
+   2. An AudioContext made before a gesture stays 'suspended' -> inside the gesture handler, synchronously: resume() and a
+      1-sample silent buffer. Works with engines that create their context lazily (context() may create it).
+   3. iPhone silent switch mutes Web Audio -> navigator.audioSession.type='playback' (iOS 17+) and, on iOS / iPadOS, a
+      looping silent <audio playsinline> started in the same gesture: media-element playback moves the page to the
+      'playback' audio session, which ignores the switch. The engine keeps its ONE output (ctx.destination): never doubled.
+   4. Background / phone call ('interrupted' / 'suspended') -> resumed on visibilitychange->visible, pageshow, statechange,
+      and on the next touch. One instance only: a second SoundUnlock() call returns the first.
+   (5. Stutter is the engine's job: schedule ahead on ctx.currentTime, latencyHint 'playback', no ConvolverNode.)
+
+   THE HOOK (3 lines in the engine or right after it) - the engine exposes its AudioContext getter and its start:
+      SoundUnlock({context:()=>engine.ctx(),      // its ONE AudioContext; may create it lazily (called inside the gesture)
+                   start:()=>engine.start(),      // starts the sound (fade in); called synchronously inside the gesture
+                   cover:'#intro', onEnter:fly}); // the opening screen + the page's own exit animation (default: 500 ms fade)
+   Options: isOn()=>bool (default true: sound wanted) · hint:'Touch to enter' (desktop: 'Click to enter') · hintDelay:1000 ms
+            · skip:true (tooling: no cover, still unlocks on any gesture).
+   The cover needs position:fixed; inset:0 and a z-index above the page. Style the hint with --su-hint-color / --su-hint-font
+   / --su-hint-top on the cover. If this file fails to load, the page must fall back to its old cover (guard with
+   window.SoundUnlock). Returns {unlock, enter, state()}; window.SoundUnlock.instance is the live one.
+*/
+(function () {
+  'use strict';
+  if (window.SoundUnlock) return;
+  var IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var FINE = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ACT = ['touchend', 'pointerup', 'mousedown', 'click', 'keydown'];
+
+  function css() {
+    if (document.getElementById('su-css')) return;
+    var s = document.createElement('style'); s.id = 'su-css';
+    s.textContent =
+      '.su-catch{pointer-events:auto!important;touch-action:none;overscroll-behavior:none;animation:none!important;cursor:pointer;' +
+      '-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
+      '.su-hint{position:absolute;left:0;right:0;top:var(--su-hint-top,calc(46% + clamp(84px,13vh,128px) + max(0px,(min(150vw,1100px) - 585px)*.1)));margin:0;padding:0;text-align:center;' +
+      'text-indent:.24em;font:500 11px/1 var(--su-hint-font,"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:.24em;' +
+      'text-transform:uppercase;color:var(--su-hint-color,currentColor);opacity:0;transition:opacity .9s ease;pointer-events:none}' +
+      '.su-hint.su-show{opacity:.86;animation:suPulse 2.8s ease-in-out .9s infinite}' +
+      '.su-out .su-hint{opacity:0!important;animation:none!important;transition-duration:.25s}' +
+      '@keyframes suPulse{0%,100%{opacity:.86}50%{opacity:.38}}' +
+      '@media (prefers-reduced-motion:reduce){.su-hint.su-show{animation:none}}';
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  /* a short silent WAV, made here (no file): 0.5 s, 8 kHz, 16-bit mono, all zeros */
+  function silentWav() {
+    var n = 4000, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = function (o, t) { for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    var u = new Uint8Array(b), s = ''; for (var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+    return { data: 'data:audio/wav;base64,' + btoa(s), blob: b };
+  }
+
+  function SoundUnlock(o) {
+    if (SoundUnlock.instance) return SoundUnlock.instance;
+    o = o || {};
+    var isOn = o.isOn || function () { return true; };
+    var ctx = null, started = false, entered = false, hooked = false, media = null, cover = null, hint = null, hintT = 0;
+
+    function session() { try { if ('audioSession' in navigator && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {} }
+
+    function mediaEl() {
+      if (media || !IOS) return media;
+      try {
+        var a = document.createElement('audio'), wv = silentWav(), triedBlob = false;
+        a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny');
+        a.disableRemotePlayback = true; a.loop = true; a.preload = 'auto'; a.controls = false;
+        a.addEventListener('error', function () { if (triedBlob) return; triedBlob = true; try { a.src = URL.createObjectURL(new Blob([wv.blob], { type: 'audio/wav' })); } catch (e) {} });
+        a.src = wv.data;
+        a.style.cssText = 'position:absolute;width:0;height:0;opacity:0;pointer-events:none';
+        (document.body || document.documentElement).appendChild(a);
+        media = a;
+      } catch (e) { media = null; }
+      return media;
+    }
+    function mediaPlay() { var a = mediaEl(); if (!a || !a.paused) return; try { var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+
+    function hook(c) {
+      if (hooked || !c || !c.addEventListener) return; hooked = true;
+      c.addEventListener('statechange', function () {
+        if (c.state !== 'running' && c.state !== 'closed' && started && isOn() && !document.hidden) { try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+      });
+    }
+
+    /* everything here runs synchronously inside the gesture handler - no await before resume() */
+    function unlock() {
+      if (!isOn()) return;
+      session();
+      if (IOS) mediaPlay();
+      if (!ctx) { try { ctx = o.context && o.context(); } catch (e) { ctx = null; } }
+      if (ctx) {
+        hook(ctx);
+        if (ctx.state !== 'running') {
+          try { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+          try { var b = ctx.createBufferSource(); b.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); b.connect(ctx.destination); b.start(0); } catch (e) {}
+        }
+      }
+      if (!started) { started = true; try { o.start && o.start(); } catch (e) {} }
+    }
+
+    function enter() {
+      if (entered) return; entered = true;
+      clearTimeout(hintT);
+      if (!cover) return;
+      var c = cover;
+      c.classList.add('su-out');
+      try { if (o.onEnter) o.onEnter(); else { c.style.transition = 'opacity .5s ease'; c.style.opacity = '0'; } } catch (e) { c.style.opacity = '0'; }
+      /* stay solid long enough to swallow the click that follows the touch, then let the page through */
+      setTimeout(function () { c.classList.remove('su-catch'); c.style.pointerEvents = 'none'; c.removeEventListener('touchmove', stop, { passive: false }); c.removeEventListener('wheel', onWheel, { passive: false }); }, 420);
+      setTimeout(function () { if (getComputedStyle(c).display !== 'none' && getComputedStyle(c).opacity !== '0') c.style.display = 'none'; }, 1400);
+    }
+
+    function stop(e) { if (e.cancelable) e.preventDefault(); }
+    function onAct(e) {
+      if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return;
+      if (e.type === 'pointerup' && e.pointerType === 'mouse') return;   /* mouse: mousedown is the activation */
+      if (document.hidden) return;
+      if (!started || !ctx || ctx.state !== 'running' || (IOS && media && media.paused)) unlock();
+      if (!entered) enter();
+    }
+    function onWheel(e) { if (!entered) { if (e.cancelable) e.preventDefault(); enter(); } }
+
+    /* the cover */
+    cover = !o.skip && o.cover ? (typeof o.cover === 'string' ? document.querySelector(o.cover) : o.cover) : null;
+    if (cover) {
+      var cs = getComputedStyle(cover);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) cover = null;   /* already gone (slow load): don't bring it back */
+    }
+    if (cover) {
+      css();
+      cover.classList.add('su-catch');
+      cover.addEventListener('touchmove', stop, { passive: false });
+      cover.addEventListener('wheel', onWheel, { passive: false });
+      hint = document.createElement('p'); hint.className = 'su-hint'; hint.setAttribute('aria-hidden', 'true');
+      hint.textContent = o.hint || (FINE ? 'Click to enter' : 'Touch to enter');
+      cover.appendChild(hint);
+      hintT = setTimeout(function () { hint.classList.add('su-show'); }, RM ? 150 : (o.hintDelay == null ? 1000 : o.hintDelay));
+    } else entered = true;
+
+    /* every activation anywhere, for the life of the page: first unlock, and the re-unlock after an interruption */
+    ACT.forEach(function (t) { addEventListener(t, onAct, { capture: true, passive: true }); });
+    function back() {
+      if (document.hidden || !started || !isOn()) return;
+      session();
+      if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') { try { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+      if (IOS && media && media.paused) mediaPlay();
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { if (media && !media.paused) try { media.pause(); } catch (e) {} }
+      else back();
+    });
+    addEventListener('pageshow', back);
+
+    var api = {
+      unlock: unlock, enter: enter,
+      state: function () { return { ctx: ctx ? ctx.state : 'none', started: started, entered: entered, ios: IOS, media: media ? (media.paused ? 'paused' : 'playing') : 'none',
+        session: ('audioSession' in navigator) ? navigator.audioSession.type : 'n/a' }; }
+    };
+    SoundUnlock.instance = api;
+    return api;
+  }
+  window.SoundUnlock = SoundUnlock;
+})();
+</script>
+<script>/* js/smart-sound.js, inlined */
+/* smart-sound.js - a site's sound that LIVES, never basic. Plain script, no build. Master copy: Websites\tools\smart-sound.js
+   (copy it into the site as js/smart-sound.js; LIBRARY page: smart-sound-design). Model: Medicare /sound/ build 1205k.
+
+   WHAT IT DOES (engine-agnostic: the site keeps its own sounds, this file only shapes their behaviour)
+   1. A living pulse: one every 2 s, easing to one every 3 s after 12 s (over ~6 s); back toward 2 s while the visitor scrolls
+      fast (smoothed scroll speed), then relaxes. Every beat varies +-3 % in time and +-1 dB in level. You get each beat time
+      (onBeat) to sync visuals, plus period() and phase(now).
+   2. Music that breathes: a slow 9 dB dip 40 s after the last swell; it swells back on a new section (after 8 s down) or 20 s
+      later. Only slow moves (setTargetAtTime, tau 2.5-4 s): never pumping, never clicks.
+   3. Section moods (2-3 s crossfades, IntersectionObserver on the screen's middle line): fwd / def / mat / lab / read change
+      the music and pulse levels, the pulse low-pass and the music tone filter.
+   4. Reading mode: in a 'read' section, after 3 s with no scroll: music -6 dB, pulse -4 dB.
+   5. Taps: tap(t) gives a +-2 semitone rate and +-1.5 dB gain, half level for a repeat within 400 ms, null when 2 taps still
+      ring or the last came under 60 ms ago (never stack); every tap ducks the music 2 dB for 300 ms.
+   6. Idle: 60 s without input -> music -30 dB, pulse -14 dB at one beat every 3 s, over ~8 s; the next input brings it back
+      in ~2 s. Hidden tab: all buses fade out in ~0.25 s and fade back in on return (the site may still suspend its context).
+
+   THE HOOK - the site routes its music and pulse into two GainNodes and lets this file connect them onward:
+      const ss = SmartSound({
+        ctx,                                   // the site's ONE AudioContext (or an OfflineAudioContext with live:false)
+        music: musicBus, musicOut: n => n.connect(master),   // GainNode the pad/music goes INTO + where the shaped music goes
+        pulse: pulseBus, pulseOut: n => n.connect(master),   // the same for the signature pulse (heartbeat, drop, chime)
+        fx: fxBus, fxOut: n => n.connect(master),            // optional: tap/one-shot bus (only faded for a hidden tab)
+        firePulse: (t, k) => playBeat(t, k),   // play ONE pulse at ctx time t with gain multiplier k (+-1 dB already in k)
+        onBeat: perfMs => {},                  // optional: performance.now() time of each beat, for visuals
+        musicTone: padFilter.frequency,        // optional: the music's own low-pass frequency (moods move it around its value)
+        sections: [{el: heroEl, mood: 'fwd'}, {el: faqEl, mood: 'read'}],   // moods: fwd def mat lab read
+        readingEls: [formEl]                   // optional: more elements that count as 'read'
+      });
+      ss.start();                              // when the sound starts (inside the first touch); ss.stop() when it stops
+      const v = ss.tap(ctx.currentTime);       // on every tap sound: if (v) play it at freq*v.rate, level*v.gain
+   Options: idleAfter (60 s) · rnd (a random() function; give a seeded one for renders) · live (true: listeners, timers,
+            observers; false for OfflineAudioContext renders) · moods (override the table) · scrollY (()=>number).
+   Offline proof render: SmartSound({..., ctx: offlineCtx, live:false}).simulate(sec, script, {onTap:(t,kind,v)=>...})
+      script = [[t,'sec',mood], [t,'scroll',pxPerSec,durSec], [t,'tap',kind], [t,'input']]; returns {beats, music, mood}.
+   Returns {start, stop, tap, duck(t), period, phase, mood, simulate, state}. duck(t) = the 2 dB / 300 ms music dip for a
+   one-shot that is not a tap (a chime on a reveal).
+*/
+(function () {
+  'use strict';
+  var MOODS = {
+    fwd:  {hb: 0,  mus: 0,  tone: 1,     hlp: 5000},   // urgent: the pulse forward
+    def:  {hb: -2, mus: 0,  tone: 1,     hlp: 5000},
+    mat:  {hb: -5, mus: 1,  tone: 1.52,  hlp: 2600},   // warm: the pulse softer, the music tone opens
+    lab:  {hb: -7, mus: -1, tone: 0.656, hlp: 650},    // airy/clinical: the pulse recedes behind a filter
+    read: {hb: -2, mus: 0,  tone: 0.92,  hlp: 5000}    // reading mode on top after 3 s still
+  };
+  function db(x) { return Math.pow(10, x / 20); }
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function ease(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+
+  function SmartSound(o) {
+    var c = o.ctx, live = o.live !== false, rnd = o.rnd || Math.random, M = o.moods || MOODS;
+    var toneBase = o.musicTone ? o.musicTone.value : 0;
+    function g() { return c.createGain(); }
+    // music: music -> mood -> breath -> idle -> duck -> vis -> out
+    var mMood = g(), mBreath = g(), mIdle = g(), mDuck = g(), mVis = g();
+    o.music.connect(mMood); mMood.connect(mBreath); mBreath.connect(mIdle); mIdle.connect(mDuck); mDuck.connect(mVis); o.musicOut(mVis);
+    // pulse: pulse -> mood -> idle -> low-pass -> vis -> out
+    var hMood = g(), hIdle = g(), hLp = c.createBiquadFilter(), hVis = g();
+    hLp.type = 'lowpass'; hLp.frequency.value = 5000; hLp.Q.value = 0.5;
+    o.pulse.connect(hMood); hMood.connect(hIdle); hIdle.connect(hLp); hLp.connect(hVis); o.pulseOut(hVis);
+    var fVis = null;
+    if (o.fx && o.fxOut) { fVis = g(); o.fx.connect(fVis); o.fxOut(fVis); }
+
+    var S = {idleAfter: o.idleAfter || 60, lastIn: 0, lastScroll: -1e9, v: 0, mood: 'fwd', iv: 2, breath: 0, breathAt: 0,
+             idle: false, reading: false, ap: {}};
+    var taps = [], lastTap = -1;
+
+    function direct(t, dt) {
+      var base = 2 + ease((t - 12) / 6), fast = clamp((S.v - 700) / 1500, 0, 1);
+      S.idle = t - S.lastIn > S.idleAfter;
+      var tgt = S.idle ? 3 : base + (2 - base) * fast;
+      S.iv += (tgt - S.iv) * (1 - Math.exp(-dt / (tgt < S.iv ? 0.9 : 3)));
+      if (!S.breath && t - S.breathAt >= 40) { S.breath = 1; S.breathAt = t; }
+      else if (S.breath && t - S.breathAt >= 20) { S.breath = 0; S.breathAt = t; }
+      S.reading = S.mood === 'read' && t - S.lastScroll > 3;
+    }
+    function enter(t, m) {
+      if (!M[m] || m === S.mood) return;
+      S.mood = m;
+      if (S.breath && t - S.breathAt >= 8) { S.breath = 0; S.breathAt = t; }
+    }
+    function setT(key, param, v, t, tau) {
+      if (S.ap[key] !== undefined && Math.abs(S.ap[key] - v) < 1e-4) return;
+      S.ap[key] = v; param.setTargetAtTime(v, t, tau);
+    }
+    function apply(t) {
+      var m = M[S.mood];
+      setT('mm', mMood.gain, db(m.mus + (S.reading ? -6 : 0)), t, 0.8);
+      setT('mb', mBreath.gain, db(S.breath ? -9 : 0), t, S.breath ? 4 : 2.5);
+      setT('mi', mIdle.gain, S.idle ? db(-30) : 1, t, S.idle ? 2.6 : 0.6);
+      setT('hm', hMood.gain, db(m.hb + (S.reading ? -4 : 0)), t, 0.8);
+      setT('hi', hIdle.gain, S.idle ? db(-14) : 1, t, S.idle ? 2.6 : 0.6);
+      setT('hl', hLp.frequency, m.hlp, t, 0.8);
+      if (o.musicTone) setT('pl', o.musicTone, toneBase * m.tone, t, 0.8);
+    }
+    function musDb() { return S.idle ? -30 : M[S.mood].mus + (S.reading ? -6 : 0) + (S.breath ? -9 : 0); }
+    function beatGain() { return db((rnd() * 2 - 1) * 1); }
+    function nextIv() { return S.iv * (1 + (rnd() * 2 - 1) * 0.03); }
+    function duck(t) { mDuck.gain.setTargetAtTime(db(-2), t, 0.03); mDuck.gain.setTargetAtTime(1, t + 0.3, 0.08); }
+    /* a tap: variation + the no-stack rule; ducks the music. ring = how long this tap sounds (s) */
+    function tap(t, ring) {
+      if (t - lastTap < 0.06) return null;
+      taps = taps.filter(function (e) { return e > t; });
+      if (taps.length >= 2) return null;
+      var rep = t - lastTap < 0.4; lastTap = t; taps.push(t + (ring || 0.5));
+      var rate = Math.pow(2, (rnd() * 4 - 2) / 12), gain = db(rnd() * 3 - 1.5) * (rep ? 0.5 : 1);
+      duck(t);
+      return {rate: rate, gain: gain};
+    }
+
+    // ---- live: timers, scroll speed, input, sections, hidden tab ----
+    var t0 = 0, on = false, timer = 0, lastTick = 0, lastY = -1, nextBeat = 0, beats = [], curMood = 'fwd';
+    var sy = o.scrollY || function () { return window.scrollY || 0; };
+    function tick() {
+      if (!on || c.state !== 'running') return;
+      var now = c.currentTime, t = now - t0, dt = lastTick ? clamp(now - lastTick, 0.01, 0.5) : 0.15; lastTick = now;
+      var y = sy();
+      if (lastY >= 0) { var d = Math.abs(y - lastY); S.v += (d / dt - S.v) * (1 - Math.exp(-dt / 0.5)); if (d > 2) { S.lastScroll = t; S.lastIn = t; } }
+      lastY = y;
+      direct(t, dt); apply(now);
+      if (nextBeat < now + 0.03) nextBeat = now + 0.1;
+      while (nextBeat < now + 0.6) {
+        o.firePulse(nextBeat, beatGain());
+        var pt = performance.now() + (nextBeat - now) * 1000; beats.push(pt); if (beats.length > 6) beats.shift();
+        if (o.onBeat) o.onBeat(pt);
+        nextBeat += nextIv();
+      }
+    }
+    if (live) {
+      var input = function () { if (on) S.lastIn = c.currentTime - t0; };
+      ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (n) { addEventListener(n, input, {passive: true, capture: true}); });
+      if (window.IntersectionObserver) {
+        var list = (o.sections || []).slice();
+        (o.readingEls || []).forEach(function (el) { list.push({el: el, mood: 'read'}); });
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            for (var i = 0; i < list.length; i++) if (list[i].el === e.target) { curMood = list[i].mood; if (on) enter(c.currentTime - t0, curMood); }
+          });
+        }, {rootMargin: '-48% 0px -48% 0px'});
+        list.forEach(function (s) { if (s.el) io.observe(s.el); });
+      }
+      document.addEventListener('visibilitychange', function () {
+        var t = c.currentTime, v = document.hidden ? 0 : 1, tau = document.hidden ? 0.08 : 0.4;
+        [mVis, hVis, fVis].forEach(function (n) { if (n) n.gain.setTargetAtTime(v, t, tau); });
+      });
+    }
+    function start() {
+      if (on) return; on = true;
+      if (!t0) { t0 = c.currentTime; S.mood = curMood; nextBeat = c.currentTime + 0.6; }
+      tick(); timer = setInterval(tick, 150);
+    }
+    function stop() { on = false; clearInterval(timer); }
+    function period() { return S.iv; }
+    function phase(now) {
+      if (!on || !beats.length) return null;
+      var last = -1e9; for (var i = 0; i < beats.length; i++) if (beats[i] <= now && beats[i] > last) last = beats[i];
+      return last < 0 ? null : ((now - last) / (S.iv * 1000)) % 1;
+    }
+
+    // ---- offline: the same director on a scripted timeline (for the proof render) ----
+    function simulate(sec, script, so) {
+      so = so || {};
+      var ev = script.slice().sort(function (a, b) { return a[0] - b[0]; }), log = {beats: [], music: [], mood: []};
+      var nb = 0.6, ei = 0, scrollV = 0, scrollEnd = -1, dt = 0.05;
+      for (var t = 0; t < sec; t += dt) {
+        while (ei < ev.length && ev[ei][0] <= t + 1e-9) {
+          var e = ev[ei++];
+          if (e[1] === 'sec') enter(t, e[2]);
+          else if (e[1] === 'scroll') { scrollV = e[2]; scrollEnd = t + (e[3] || 1); }
+          else if (e[1] === 'tap') { S.lastIn = t; var v = tap(t); if (v && so.onTap) so.onTap(t, e[2] || 1, v); }
+          else S.lastIn = t;
+        }
+        var inst = t < scrollEnd ? scrollV : 0;
+        if (inst) { S.lastScroll = t; S.lastIn = t; }
+        S.v += (inst - S.v) * (1 - Math.exp(-dt / 0.5));
+        direct(t, dt); apply(t);
+        while (nb < t + dt) { var k = beatGain(); if (!so.noPulse) o.firePulse(nb, k); log.beats.push(+nb.toFixed(3)); nb += nextIv(); }
+        if (Math.abs(t - Math.round(t)) < dt / 2) { log.music.push([Math.round(t), musDb()]); log.mood.push(S.mood + (S.reading ? '+read' : '') + (S.idle ? '+idle' : '')); }
+      }
+      return log;
+    }
+
+    return {start: start, stop: stop, tap: tap, duck: duck, period: period, phase: phase, simulate: simulate,
+            mood: function () { return S.mood; }, state: function () { return S; }};
+  }
+  SmartSound.moods = MOODS;
+  window.SmartSound = SmartSound;
+})();
+</script>
 <script>
 {
   const $ = (s, r = document) => r.querySelector(s);
@@ -1277,7 +1803,21 @@ details[open] p{animation:fup .45s var(--ease) both}
     ["Skin and natural care", "cat-skin", "Shea butter, aloe, sunscreen, gentle soaps and creams.", "Check stock", 5, "Jars of cream, a block of shea butter and a bowl of oil with aloe leaves"],
     ["Personal care", "cat-care", "Oral care, black soap, sanitary pads, hand sanitiser.", "Check stock", 6, "A bamboo toothbrush, a tube, black soap and a cotton pad"]
   ];
-  $("#cats").innerHTML = cats.map(([t, img, p, go, tab, alt], i) => `<a class="cat rv" style="--i:${i % 4}" href="${tab < 0 ? "#rx" : "#stock"}"${tab >= 0 ? ` data-tab="${tab}"` : ""}><span class="im"><img src="img/${img}-600.jpg" srcset="img/${img}-600.jpg 600w, img/${img}.jpg 1000w" sizes="(max-width:700px) 46vw, (max-width:1080px) 45vw, 300px" width="1000" height="750" alt="${esc(alt)}" loading="lazy"></span><div class="t"><h3>${esc(t)}</h3><p>${esc(p)}</p><span class="go">${go} <svg viewBox="0 0 24 12" aria-hidden="true"><use href="#i-arrow"/></svg></span></div></a>`).join("");
+  $("#cats").innerHTML = cats.map(([t, img, p, go, tab, alt], i) => `<a class="cat rv" style="--i:${i % 4}" href="${tab < 0 ? "#rx" : "#stock"}"${tab >= 0 ? ` data-tab="${tab}"` : ""}><span class="im"><picture><source type="image/avif" data-srcset="img/${img}-600.avif 600w, img/${img}.avif 1000w" sizes="(max-width:700px) 46vw, (max-width:1080px) 45vw, 300px"><source type="image/webp" data-srcset="img/${img}-600.webp 600w, img/${img}.webp 1000w" sizes="(max-width:700px) 46vw, (max-width:1080px) 45vw, 300px"><img data-src="img/${img}-600.jpg" data-srcset="img/${img}-600.jpg 600w, img/${img}.jpg 1000w" sizes="(max-width:700px) 46vw, (max-width:1080px) 45vw, 300px" width="1000" height="750" alt="${esc(alt)}"></picture></span><div class="t"><h3>${esc(t)}</h3><p>${esc(p)}</p><span class="go">${go} <svg viewBox="0 0 24 12" aria-hidden="true"><use href="#i-arrow"/></svg></span></div></a>`).join("");
+
+  /* below the fold waits for the hero: the shelf photos start once the hero photo is in (or 5 s), then as they come near */
+  {
+    const late = $$("[data-srcset],img[data-src]", $("#cats"));
+    const fire = el => { el.querySelectorAll("source[data-srcset]").forEach(s => { s.srcset = s.dataset.srcset; s.removeAttribute("data-srcset"); }); const i = el.querySelector("img[data-src]"); if (i) { i.srcset = i.dataset.srcset; i.src = i.dataset.src; i.removeAttribute("data-src"); i.removeAttribute("data-srcset"); } };
+    const pics = $$("#cats picture");
+    const go = () => { if (go.d) return; go.d = 1;
+      if (!("IntersectionObserver" in window)) return pics.forEach(fire);
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { fire(e.target); io.unobserve(e.target); } }), {rootMargin: "0px 0px 1200px 0px"});
+      pics.forEach(p => io.observe(p)); };
+    const hi = $(".hero .pic img");
+    if (!late.length) {} else if (!hi || hi.complete) go(); else { hi.addEventListener("load", go, {once: true}); hi.addEventListener("error", go, {once: true}); setTimeout(go, 5000); }
+    addEventListener("scroll", function s() { if (scrollY > 200) { go(); removeEventListener("scroll", s); } }, {passive: true});
+  }
 
   /* stock list: the shop without prices; we confirm stock and price on WhatsApp */
   const groups = [
@@ -1847,7 +2387,8 @@ details[open] p{animation:fup .45s var(--ease) both}
   if (AC && window.SoundUnlock) {
     SoundUnlock({context: window.SSND.ac, start: on, isOn: window.SSND.wants, cover: null});
     /* the garden is built while the page is idle (suspended, silent): the first touch only resumes it */
-    if (!window.__vt) (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => ensure(), {timeout: 3000});
+    const idleBuild = () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => ensure(), {timeout: 4000});
+    if (!window.__vt) { if (document.readyState === "complete") setTimeout(idleBuild, 1500); else addEventListener("load", () => setTimeout(idleBuild, 1500), {once: true}); }
   } else if (AC) {
     const GEST = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
     const disarm = () => GEST.forEach(t => removeEventListener(t, arm, true));
@@ -1877,17 +2418,6 @@ details[open] p{animation:fup .45s var(--ease) both}
     for (let i = 0; i < u8.length; i += 32768) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
     return btoa(bin);
   };
-  const preview = async (seconds = 8) => {
-    if (!OAC) throw new Error("OfflineAudioContext is not available");
-    const secs = Math.max(.5, +seconds || 8), rate = 44100, c = new OAC(2, Math.round(rate * secs), rate);
-    const m = c.createGain(); m.connect(comp(c, c.destination));
-    const fi = Math.min(2, secs * .25), fo = Math.min(1, secs * .15);
-    m.gain.setValueAtTime(0, 0); m.gain.linearRampToValueAtTime(GAIN, fi); m.gain.setValueAtTime(GAIN, Math.max(fi, secs - fo)); m.gain.linearRampToValueAtTime(0, secs);
-    const a = garden(c, m, 98765); a.route();
-    let t = .7;
-    while (t < secs - .5) { a.plink(t, a.r() < .6 ? "drop" : "bubble", a.r() * 1.6 - .8, .8 + a.r() * .3); t += 1.9 + a.r() * 4.3; }
-    return wav64(await c.startRendering());
-  };
   /* siteSound.visit(sec, script): the scripted visit rendered offline through SmartSound -> {wav (base64), log} */
   const visit = async (sec, script) => {
     if (!OAC || !window.SmartSound) throw new Error("no OfflineAudioContext or SmartSound");
@@ -1903,12 +2433,80 @@ details[open] p{animation:fup .45s var(--ease) both}
     log.taps = taps;
     return {wav: wav64(await c.startRendering()), log};
   };
-  window.siteSound = {on, off, preview, visit};
+  window.siteSound = {on, off, visit};
 
   /* a section far from the screen pauses its looping CSS animations (.offscr): a phone repaints every running one */
   if ("IntersectionObserver" in window) { const oio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("offscr", !e.isIntersecting)), {rootMargin: "320px 0px"}); $$("main > section, .ftr").forEach(el => oio.observe(el)); }
   /* ?perf=1 : a tiny meter (build, frames per second, worst frame) - loaded only when asked for */
   if (/[?&]perf=1/.test(location.search)) { const s = document.createElement("script"), b = document.querySelector('meta[name="build"]'); s.src = "js/perf.js" + (b ? "?v=" + b.content : ""); document.head.appendChild(s); }
+}
+</script>
+<script>/* js/haptics.js, inlined */
+/* haptics.js - a soft vibration on key taps (Android). Plain script, no build. Master copy: Websites\tools\haptics.js
+   (copy it into the site as js/haptics.js; LIBRARY page: haptic-touch). Model: Medicare Mix 1205d / White 1205z.
+
+   WHAT IT DOES
+   - navigator.vibrate where it exists (Android Chrome, Samsung Internet). iPhone Safari has no vibrate: every call is a silent no-op.
+   - Patterns: Haptics.tap() 8 ms (buttons, FAQ, nav) · Haptics.cta() 12 ms (the main call, WhatsApp, submit) · Haptics.ok() [10,40,10]
+     (a success: the form sent). Each returns true when it buzzed.
+   - Never on scroll: bind() listens to click (a scroll never fires one), never to touchstart/pointerdown.
+   - Off with prefers-reduced-motion. At most one buzz every 120 ms (ok() may follow a cta() of the same press: it waits out the gap).
+   - Only after the first-swipe unlock: nothing until the page has had a real user activation and <html> no longer has fs-on.
+   - Pair it with the tap sounds: bind() with the SAME selectors the sound engine uses for its taps (sound on pointerdown, the buzz
+     on the click of the same press).
+
+   THE HOOK (after the page's own script, or at the end of <body>):
+      <script src="js/haptics.js?v=1205u2"><\/script>
+      Haptics.bind({cta: '.btn.cu,.wa,.callf', tap: '.btn,.ask,summary,.nav a,.mnav a', skip: '[type=submit]'});
+      // in the form's submit handler: valid -> Haptics.ok(); invalid -> Haptics.tap()
+   API (stable, shared with other sites): Haptics.tap() · Haptics.cta() · Haptics.ok() · Haptics.bind({cta,tap,skip}) · Haptics.can
+*/
+(function () {
+  'use strict';
+  if (window.Haptics) return;
+  var can = typeof navigator.vibrate === 'function';
+  var RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
+  var last = -1e9, held = 0;
+  function unlocked() {
+    var ua = navigator.userActivation;
+    if (ua && !ua.hasBeenActive) return false;
+    return !document.documentElement.classList.contains('fs-on');
+  }
+  function buzz(p, wait) {
+    if (!can || RM.matches || !unlocked()) return false;
+    var now = performance.now(), gap = now - last;
+    if (gap < 120) {
+      if (!wait) return false;
+      clearTimeout(held); held = setTimeout(function () { buzz(p, false); }, 120 - gap + 1); return false;
+    }
+    last = now;
+    try { return !!navigator.vibrate(p); } catch (e) { return false; }
+  }
+  var H = {
+    can: can,
+    tap: function () { return buzz(8); },
+    cta: function () { return buzz(12); },
+    ok: function () { return buzz([10, 40, 10], true); },
+    bind: function (o) {
+      o = o || {};
+      document.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest ? e.target : null;
+        if (!el) return;
+        if (o.skip && el.closest(o.skip)) return;
+        if (o.cta && el.closest(o.cta)) H.cta();
+        else if (o.tap && el.closest(o.tap)) H.tap();
+      }, true);
+    }
+  };
+  window.Haptics = H;
+})();
+</script>
+<script>
+/* HAPTICS (Android; iPhone = silent no-op): tap = finder chips and suggestions, the questions, the nav; cta = WhatsApp, prescription,
+   refill and send buttons; ok = right after any WhatsApp hand-off (a wa.me link opened). Click only, never on scroll. */
+if (window.Haptics) {
+  Haptics.bind({cta: 'a[href*="wa.me/"], .btn-wa, .wa, #waRx, #waRefill, a.btn[href="#rx"], #rxf button[type=submit], #qf button[type=submit], #send-order', tap: '.fchip, .fsug li, summary, .nav a, .menu a, .menu-b, .tabs button, .qty button'});
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest('a[href*="wa.me/"]')) Haptics.ok(); }, true);
 }
 </script>
 <!-- Cloudflare Web Analytics (free, no cookies). Off until launch: paste the site token below and remove the comment marks.
