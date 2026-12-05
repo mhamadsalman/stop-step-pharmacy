@@ -1,0 +1,37 @@
+# Stop Step Pharmacy
+
+> A Gambian retail and wholesale pharmacy since 1998. Head office at 11 Kairaba Avenue, Serrekunda, The Gambia, with branches at Westfield Junction, Kololi and Brufut. The family pharmacy of Medicare hospital in Brusubi. Licensed pharmaceutical importer MCA/IMP/0001/2026 (Medicines Control Agency, The Gambia).
+
+## Contact
+- Phone and WhatsApp (head office): +220 724 4362
+- Other head office numbers: +220 707 1919, +220 437 1344
+- Email: stopsteppharmacy@gmail.com
+- Head office: 11 Kairaba Avenue, PO Box 2972, Serrekunda, The Gambia
+
+## Branches
+- Kairaba Avenue (head office): 11 Kairaba Avenue, Serrekunda. +220 724 4362, +220 707 1919, +220 437 1344
+- Westfield Junction: Kombo Sillah Drive, Westfield, Serrekunda. +220 439 8437
+- Kololi: Kololi High Road, next to Western Union. +220 446 5298
+- Brufut: call or WhatsApp the head office for directions
+- Opening hours differ by branch: call before you travel
+
+## What they do
+- Prescription and over-the-counter medicines, generic and branded
+- Vitamins and supplements, mother and baby care, first aid, blood pressure and diabetes devices, skin and personal care
+- Prescriptions on WhatsApp: send a clear photo with your name and branch; a pharmacist checks it and replies; bring the original prescription when you collect
+- Find your medicine: type a medicine or a need on the website; a pharmacist confirms availability on WhatsApp
+- Wholesale and supply to clinics, pharmacies, companies and NGOs; licensed import; pharma consultancy
+
+## Family
+- Medicare hospital, Brusubi Turntable near Brusubi Market: open 24 hours, 7 days, +220 793 3344. Founded in 2013 by Stop Step's proprietor, Mrs. Annmary Shallop
+- MEDILAB Diagnostic Centre (laboratory tests): +220 439 8423
+
+## Pages
+- [Home](https://mhamadsalman.github.io/stop-step-pharmacy/): everything on one page
+- [Find your medicine](https://mhamadsalman.github.io/stop-step-pharmacy/#find)
+- [Send a prescription](https://mhamadsalman.github.io/stop-step-pharmacy/#rx)
+- [Branches](https://mhamadsalman.github.io/stop-step-pharmacy/#branches)
+- [Wholesale](https://mhamadsalman.github.io/stop-step-pharmacy/#wholesale)
+- [Questions](https://mhamadsalman.github.io/stop-step-pharmacy/#faq)
+
+Prescription medicines are dispensed only with a valid prescription.
